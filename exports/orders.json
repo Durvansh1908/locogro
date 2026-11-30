@@ -1,0 +1,58 @@
+[
+  {
+    "order_id": "ord_101",
+    "shopkeeper_id": "shop_12345",
+    "customer_id": "cust_102",
+    "customer_name": "Sunita Devi Verma",
+    "customer_phone": "+919873456789",
+    "customer_address": "Flat 204, Shiv Shakti Apts",
+    "source": "WHATSAPP",
+    "delivery_type": "DELIVERY",
+    "items_json": "[{\"sku_id\":\"SKU-ATT-002\",\"name\":\"Fortune Chakki Fresh Atta 5kg\",\"qty\":1,\"unit\":\"pack\",\"price\":215,\"substituted_from\":\"SKU-ATT-001\",\"substitution_note\":\"Replaced out-of-stock Aashirvaad Atta (Saved ₹10)\"},{\"sku_id\":\"SKU-SLT-001\",\"name\":\"Tata Salt Vacuum Evaporated 1kg\",\"qty\":2,\"unit\":\"pack\",\"price\":28},{\"sku_id\":\"SKU-DAL-001\",\"name\":\"Toor Dal Unpolished Desi 1kg\",\"qty\":1,\"unit\":\"kg\",\"price\":165}]",
+    "status": "RECEIVED",
+    "total": 436,
+    "created_at": "2026-09-07T16:45:00Z"
+  },
+  {
+    "order_id": "ord_102",
+    "shopkeeper_id": "shop_12345",
+    "customer_id": "cust_101",
+    "customer_name": "Ramesh Kumar Sharma",
+    "customer_phone": "+919811223344",
+    "customer_address": "House 12B, Gali No. 3, Sector 14",
+    "source": "WEB",
+    "delivery_type": "PICKUP",
+    "items_json": "[{\"sku_id\":\"SKU-OIL-001\",\"name\":\"Fortune Sunlite Refined Oil 1L\",\"qty\":2,\"unit\":\"pack\",\"price\":142},{\"sku_id\":\"SKU-MAG-001\",\"name\":\"Maggi 2-Minute Masala Noodles 280g (Pack of 4)\",\"qty\":3,\"unit\":\"pack\",\"price\":54}]",
+    "status": "PACKED",
+    "total": 446,
+    "created_at": "2026-09-07T15:20:00Z"
+  },
+  {
+    "order_id": "ord_3161",
+    "shopkeeper_id": "shop_12345",
+    "customer_id": "cust_43158",
+    "customer_name": "Pooja Sharma",
+    "customer_phone": "+919876543210",
+    "customer_address": "Flat 101, Palm Grove, Sector 14",
+    "source": "WHATSAPP",
+    "delivery_type": "DELIVERY",
+    "items_json": "[{\"sku_id\":\"SKU-OIL-001\",\"name\":\"Fortune Sunlite Refined Oil 1L\",\"qty\":2,\"unit\":\"pack\",\"price\":142},{\"sku_id\":\"SKU-SLT-001\",\"name\":\"Tata Salt Vacuum Evaporated 1kg\",\"qty\":1,\"unit\":\"pack\",\"price\":28}]",
+    "status": "RECEIVED",
+    "total": 312,
+    "created_at": "2026-09-08T04:05:43.161Z"
+  },
+  {
+    "order_id": "ord_6713",
+    "shopkeeper_id": "shop_12345",
+    "customer_id": "cust_43158",
+    "customer_name": "Pooja Sharma",
+    "customer_phone": "+919876543210",
+    "customer_address": "Flat 101, Palm Grove, Sector 14",
+    "source": "WHATSAPP",
+    "delivery_type": "DELIVERY",
+    "items_json": "[{\"sku_id\":\"SKU-OIL-001\",\"name\":\"Fortune Sunlite Refined Oil 1L\",\"qty\":2,\"unit\":\"pack\",\"price\":142},{\"sku_id\":\"SKU-SLT-001\",\"name\":\"Tata Salt Vacuum Evaporated 1kg\",\"qty\":1,\"unit\":\"pack\",\"price\":28}]",
+    "status": "RECEIVED",
+    "total": 312,
+    "created_at": "2026-09-08T09:29:16.713Z"
+  }
+]

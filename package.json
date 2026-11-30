@@ -1,0 +1,20 @@
+{
+  "name": "locogro-mern",
+  "version": "1.0.0",
+  "description": "LocoGro - Hyperlocal Kirana Platform (MERN Stack: MongoDB Atlas, Express, React, Node.js)",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.mjs",
+    "start": "node dev.mjs",
+    "server": "npm --prefix server start",
+    "server:dev": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "test:mern": "node test-mern-api.mjs",
+    "test:csv": "node test-csv-inward.mjs",
+    "test:rf": "node test-rf-expiry.mjs",
+    "test:e2e": "node test-e2e.mjs",
+    "test:rbac": "node test-rbac.mjs",
+    "check:db": "node check-mongodb.mjs"
+  }
+}

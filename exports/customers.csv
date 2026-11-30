@@ -1,0 +1,7 @@
+customer_id,shopkeeper_id,name,phone,current_balance,address,last_updated
+"cust_101","shop_12345","shrishti","+918692939033","1450","House 12B, Gali No. 3, Sector 14","2026-09-08T09:40:40.453Z"
+"cust_102","shop_12345","Sunita Devi Verma","+919873456789","320","Flat 204, Shiv Shakti Apts","2026-09-07T11:15:00Z"
+"cust_103","shop_12345","Vikas Patel","+919899112233","0","B-44, Sector 14 Extn","2026-09-05T18:00:00Z"
+"cust_104","shop_12345","Amit Singhania","+919810556677","4850","Kothi 78, Circular Road","2026-09-08T09:29:16.687Z"
+"cust_105","shop_12345","Priya Rajesh","+919818889900","850","D-12, Green Park Enclave","2026-09-04T16:45:00Z"
+"cust_43158","shop_12345","Pooja Sharma","+919876543210","0","Flat 101, Palm Grove, Sector 14","2026-09-08T09:29:16.709Z"

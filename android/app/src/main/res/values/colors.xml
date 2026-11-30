@@ -1,0 +1,10 @@
+<resources>
+    <color name="kirana_green">#16A34A</color>
+    <color name="kirana_green_dark">#14532D</color>
+    <color name="kirana_green_light">#DCFCE7</color>
+    <color name="whatsapp_green">#128C7E</color>
+    <color name="udhaar_debit_red">#DC2626</color>
+    <color name="udhaar_credit_green">#16A34A</color>
+    <color name="background_light">#F8FAFC</color>
+    <color name="surface_white">#FFFFFF</color>
+</resources>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#064E3B" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Outer Circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#bgGrad)" filter="url(#shadow)" />
+  <circle cx="256" cy="256" r="236" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.3" />
+
+  <!-- Shopping Bag Shape -->
+  <path d="M160 200 L352 200 L332 400 L180 400 Z" fill="#FFFFFF" rx="16" />
+  
+  <!-- Bag Handle -->
+  <path d="M200 200 C200 130 312 130 312 200" fill="none" stroke="#FBBF24" stroke-width="24" stroke-linecap="round" />
+
+  <!-- Grocery Leaf Icon inside Bag -->
+  <path d="M256 240 C286 240 310 264 310 294 C310 324 286 348 256 348 C226 348 202 324 202 294 C202 264 226 240 256 240 Z" fill="#10B981" />
+  <path d="M220 330 Q256 260 292 260" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+
+  <!-- LocoGro "LG" Typography -->
+  <text x="256" y="450" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">LOCOGRO</text>
+</svg>

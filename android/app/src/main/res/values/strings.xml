@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">LocoGro</string>
+    <string name="title_dashboard">Dashboard</string>
+    <string name="title_inventory">Inventory</string>
+    <string name="title_udhaar">Udhaar Khata</string>
+    <string name="title_orders">Orders</string>
+    <string name="title_expiry">Expiry Tracker</string>
+    <string name="title_voice">Voice POS</string>
+</resources>

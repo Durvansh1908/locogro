@@ -1,0 +1,92 @@
+[
+  {
+    "transaction_id": "tx_201",
+    "customer_id": "cust_101",
+    "type": "DEBIT",
+    "amount": 950,
+    "description": "Monthly ration bill #1042",
+    "status": "COMPLETED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-09-01T10:20:00Z"
+  },
+  {
+    "transaction_id": "tx_202",
+    "customer_id": "cust_101",
+    "type": "DEBIT",
+    "amount": 500,
+    "description": "2 tins mustard oil",
+    "status": "COMPLETED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-09-06T14:30:00Z"
+  },
+  {
+    "transaction_id": "tx_203",
+    "customer_id": "cust_102",
+    "type": "DEBIT",
+    "amount": 820,
+    "description": "Groceries + Atta",
+    "status": "COMPLETED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-09-02T16:00:00Z"
+  },
+  {
+    "transaction_id": "tx_204",
+    "customer_id": "cust_102",
+    "type": "CREDIT",
+    "amount": 500,
+    "description": "Paid via PhonePe at counter",
+    "status": "COMPLETED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-09-07T11:15:00Z"
+  },
+  {
+    "transaction_id": "tx_205",
+    "customer_id": "cust_104",
+    "type": "DEBIT",
+    "amount": 4850,
+    "description": "August bulk ration bill",
+    "status": "COMPLETED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-08-25T10:00:00Z"
+  },
+  {
+    "transaction_id": "tx_1788840343100",
+    "customer_id": "cust_104",
+    "type": "DEBIT",
+    "amount": 250,
+    "description": "Test ration goods",
+    "status": "ADJUSTED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-09-08T04:05:43.100Z"
+  },
+  {
+    "transaction_id": "tx_adj_1788840343123",
+    "customer_id": "cust_104",
+    "type": "CREDIT",
+    "amount": 250,
+    "description": "Adjustment for tx_1788840343100: Customer returned test items",
+    "status": "COMPLETED",
+    "parent_transaction_id": "tx_1788840343100",
+    "timestamp": "2026-09-08T04:05:43.123Z"
+  },
+  {
+    "transaction_id": "tx_1788859756672",
+    "customer_id": "cust_104",
+    "type": "DEBIT",
+    "amount": 250,
+    "description": "Test ration goods",
+    "status": "ADJUSTED",
+    "parent_transaction_id": null,
+    "timestamp": "2026-09-08T09:29:16.672Z"
+  },
+  {
+    "transaction_id": "tx_adj_1788859756687",
+    "customer_id": "cust_104",
+    "type": "CREDIT",
+    "amount": 250,
+    "description": "Adjustment for tx_1788859756672: Customer returned test items",
+    "status": "COMPLETED",
+    "parent_transaction_id": "tx_1788859756672",
+    "timestamp": "2026-09-08T09:29:16.687Z"
+  }
+]

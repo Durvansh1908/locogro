@@ -1,0 +1,10 @@
+transaction_id,customer_id,type,amount,description,status,parent_transaction_id,timestamp
+"tx_201","cust_101","DEBIT","950","Monthly ration bill #1042","COMPLETED","","2026-09-01T10:20:00Z"
+"tx_202","cust_101","DEBIT","500","2 tins mustard oil","COMPLETED","","2026-09-06T14:30:00Z"
+"tx_203","cust_102","DEBIT","820","Groceries + Atta","COMPLETED","","2026-09-02T16:00:00Z"
+"tx_204","cust_102","CREDIT","500","Paid via PhonePe at counter","COMPLETED","","2026-09-07T11:15:00Z"
+"tx_205","cust_104","DEBIT","4850","August bulk ration bill","COMPLETED","","2026-08-25T10:00:00Z"
+"tx_1788840343100","cust_104","DEBIT","250","Test ration goods","ADJUSTED","","2026-09-08T04:05:43.100Z"
+"tx_adj_1788840343123","cust_104","CREDIT","250","Adjustment for tx_1788840343100: Customer returned test items","COMPLETED","tx_1788840343100","2026-09-08T04:05:43.123Z"
+"tx_1788859756672","cust_104","DEBIT","250","Test ration goods","ADJUSTED","","2026-09-08T09:29:16.672Z"
+"tx_adj_1788859756687","cust_104","CREDIT","250","Adjustment for tx_1788859756672: Customer returned test items","COMPLETED","tx_1788859756672","2026-09-08T09:29:16.687Z"

@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.LocoGro" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/kirana_green_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
