@@ -180,10 +180,16 @@ export function determineLedgerTypeWithGrammar(text: string): { type: 'DEBIT' | 
   const clean = text.trim();
   const lower = clean.toLowerCase();
 
-  // Priority 0: Check if AI Model previously learned this phrasing from shopkeeper's correction
+  // Priority 0: Check if AI Model previously learned this exact phrasing from shopkeeper's correction
   const learnedType = voiceLedgerML.checkLearnedGrammar(clean);
   if (learnedType) {
     return { type: learnedType, grammarReason: 'AI मॉडल ने दुकानदार के पिछले सुधार से सीखा (Learned from ML Feedback Loop)', isLearned: true };
+  }
+
+  // Priority 1: Online Multinomial Naive Bayes ML Classifier (trained on Kirana corpus + live edits)
+  const mlPred = voiceLedgerML.classifyTransactionType(clean);
+  if (mlPred.confidence >= 60) {
+    return { type: mlPred.type, grammarReason: mlPred.reason, isLearned: true };
   }
 
   // Rule 1: "ne ... diye" / "ने ... दिए" -> Customer gave money to shopkeeper -> CREDIT (Aap Paye +)

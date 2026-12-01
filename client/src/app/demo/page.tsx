@@ -2647,9 +2647,19 @@ export default function DemoPosPage() {
         }).catch(err => console.warn('Transaction sync error:', err));
       }
 
-      const actionText = parsed.type === 'DEBIT' ? 'उधार दिया (Aap Diye -)' : 'पैसे मिले / जमा (Aap Paye +)';
-      const learnedBadge = parsed.learnedApplied ? '🧠 [AI मॉडल ने सीखी हुई मेमोरी से पहचाना] ' : '';
-      setVoiceLedgerFeedback(`${learnedBadge}✅ ग्राहक: ${updatedCust.name} | रकम: ₹${parsed.amount} | ${actionText} | विवरण: "${parsed.description}" | नया बकाया: ₹${updatedBalance.toFixed(2)}`);
+      const actionText = currentLang === 'hi'
+        ? (parsed.type === 'DEBIT' ? 'उधार दिया (Aap Diye -)' : 'पैसे मिले / जमा (Aap Paye +)')
+        : currentLang === 'mr'
+        ? (parsed.type === 'DEBIT' ? 'उधार दिले (Aap Diye -)' : 'पैसे मिळाले / जमा (Aap Paye +)')
+        : (parsed.type === 'DEBIT' ? 'Udhaar Added (Aap Diye -)' : 'Payment Received (Aap Paye +)');
+      const learnedBadge = parsed.learnedApplied ? '🧠 [AI Learned] ' : '';
+      setVoiceLedgerFeedback(
+        currentLang === 'hi'
+          ? `${learnedBadge}✅ ग्राहक: ${updatedCust.name} | रकम: ₹${parsed.amount} | ${actionText} | नया बकाया: ₹${updatedBalance.toFixed(2)}`
+          : currentLang === 'mr'
+          ? `${learnedBadge}✅ ग्राहक: ${updatedCust.name} | रक्कम: ₹${parsed.amount} | ${actionText} | नवीन शिल्लक: ₹${updatedBalance.toFixed(2)}`
+          : `${learnedBadge}✅ Customer: ${updatedCust.name} | Amount: ₹${parsed.amount} | ${actionText} | New Balance: ₹${updatedBalance.toFixed(2)}`
+      );
 
       // Audible voice confirmation in Hindi
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -4745,10 +4755,18 @@ export default function DemoPosPage() {
                     )}
                   </div>
                   <h4 className="text-base font-black text-white mt-1">
-                    बोलकर उधार या जमा दर्ज करें (Voice POS)
+                    {currentLang === 'hi'
+                      ? 'बोलकर उधार या जमा दर्ज करें (Voice POS)'
+                      : currentLang === 'mr'
+                      ? 'बोलून उधार किंवा जमा नोंदवा (Voice POS)'
+                      : 'Record Udhaar or Payment by Voice (Voice POS)'}
                   </h4>
                   <p className="text-xs text-slate-400">
-                    माइक दबाकर बोलें — उदाहरण: &quot;दुर्वा जी 200 रुपये प्राप्त हुआ&quot; या &quot;अमित सिंघानिया 500 रुपये उधार&quot;
+                    {currentLang === 'hi'
+                      ? 'माइक दबाकर बोलें — उदाहरण: "दुर्वा जी 200 रुपये प्राप्त हुआ" या "अमित सिंघानिया 500 रुपये उधार"'
+                      : currentLang === 'mr'
+                      ? 'माइक दाबून बोला — उदा: "दुर्वा जी 200 रुपये मिळाले" किंवा "अमित 500 रुपये उधार"'
+                      : 'Tap mic & speak — e.g. "Suresh ji se 200 rupaye praapt kiye" or "Amit 500 rupaye udhar"'}
                   </p>
                 </div>
               </div>
@@ -4780,10 +4798,12 @@ export default function DemoPosPage() {
                   type="button"
                   onClick={() => setShowAIMemoryModal(true)}
                   className="px-3.5 py-2 bg-purple-950/70 hover:bg-purple-900/80 text-purple-300 border border-purple-700/60 rounded-xl text-xs font-bold shadow-2xs flex items-center gap-1.5 transition active:scale-95"
-                  title="AI मॉडल की सीखी गई गलतियाँ व मेमोरी देखें"
+                  title="View AI model learned corrections & memory"
                 >
                   <Brain className="w-3.5 h-3.5 text-purple-400" />
-                  <span>🧠 AI मेमोरी ({mlStats.learnedAliasesCount + mlStats.totalTrainingSamples})</span>
+                  <span>
+                    🧠 {currentLang === 'hi' ? 'AI मेमोरी' : currentLang === 'mr' ? 'AI मेमरी' : 'AI Memory'} ({mlStats.learnedAliasesCount + mlStats.totalTrainingSamples})
+                  </span>
                 </button>
 
                 <button
@@ -4849,7 +4869,13 @@ export default function DemoPosPage() {
                 type="text"
                 value={quickVoiceInput}
                 onChange={(e) => setQuickVoiceInput(e.target.value)}
-                placeholder='आवाज़ कमांड यहाँ लिखें या बोलकर टेस्ट करें (उदा: "दुर्वा जी 200 रुपये प्राप्त हुआ" या "सोनू भैया 300 जमा")...'
+                placeholder={
+                  currentLang === 'hi'
+                    ? 'आवाज़ कमांड यहाँ लिखें या बोलकर टेस्ट करें (उदा: "अमित जी से 200 लेने हैं" या "सुरेश जी से 200 प्राप्त किए")...'
+                    : currentLang === 'mr'
+                    ? 'व्हॉइस कमांड येथे लिहा किंवा बोलून तपासा (उदा: "अमित 200 उधार" किंवा "सुरेश 200 जमा")...'
+                    : 'Type or test a voice command (e.g. "Amit ji 200 lene hain" or "Suresh ji se 200 praapt kiye")...'
+                }
                 className="bg-transparent flex-1 text-xs text-white placeholder-slate-400 focus:outline-none"
               />
               <button
@@ -4857,7 +4883,9 @@ export default function DemoPosPage() {
                 className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition shadow-xs flex items-center gap-1.5 active:scale-95 shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>प्रोसेस करें (Enter)</span>
+                <span>
+                  {currentLang === 'hi' ? 'प्रोसेस करें (Enter)' : currentLang === 'mr' ? 'प्रोसेस करा (Enter)' : 'Process (Enter)'}
+                </span>
               </button>
             </form>
 
@@ -4875,17 +4903,23 @@ export default function DemoPosPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   {voiceLedgerTranscript && (
                     <span className="text-[11px] font-mono text-slate-300 bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700 shrink-0">
-                      सुना: &quot;{voiceLedgerTranscript}&quot;
+                      {currentLang === 'hi' ? 'सुना:' : currentLang === 'mr' ? 'ऐकले:' : 'Heard:'} &quot;{voiceLedgerTranscript}&quot;
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={handleOpenVoiceCorrection}
                     className="px-3 py-1 bg-white hover:bg-purple-50 text-purple-900 border border-purple-300 rounded-lg text-xs font-black shadow-xs shrink-0 flex items-center gap-1.5 active:scale-95 transition"
-                    title="यदि नाम या रकम गलत है तो सुधारें — AI मॉडल इसे सीख लेगा"
+                    title="Correct any mistake and train the AI model"
                   >
                     <Edit2 className="w-3 h-3 text-purple-700" />
-                    <span>✏️ गलती सुधारें व AI को सिखाएं</span>
+                    <span>
+                      {currentLang === 'hi'
+                        ? '✏️ गलती सुधारें व AI को सिखाएं'
+                        : currentLang === 'mr'
+                        ? '✏️ चूक सुधारा व AI ला शिकवा'
+                        : '✏️ Edit & Train AI'}
+                    </span>
                   </button>
                 </div>
               </div>

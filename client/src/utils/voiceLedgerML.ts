@@ -37,15 +37,148 @@ export interface MLModelStats {
 const STORAGE_KEY_ALIASES = 'locogro_voice_ml_aliases';
 const STORAGE_KEY_GRAMMAR = 'locogro_voice_ml_grammar';
 const STORAGE_KEY_SAMPLES = 'locogro_voice_ml_samples';
+const STORAGE_KEY_NB = 'locogro_voice_ml_nb_weights';
+
+interface NaiveBayesWeights {
+  classDocCounts: { DEBIT: number; CREDIT: number };
+  tokenCounts: { DEBIT: Record<string, number>; CREDIT: Record<string, number> };
+  totalTokens: { DEBIT: number; CREDIT: number };
+}
+
+const PRETRAINED_CORPUS: Array<{ text: string; label: 'DEBIT' | 'CREDIT' }> = [
+  // DEBIT (Add to Udhaar / Customer owes shopkeeper)
+  { text: '200 rupaye lene hain', label: 'DEBIT' },
+  { text: 'amit ji se 200 lene hain', label: 'DEBIT' },
+  { text: '200 रुपये लेने हैं', label: 'DEBIT' },
+  { text: 'इनसे 500 रुपये लेने हैं', label: 'DEBIT' },
+  { text: '500 rupaye udhar', label: 'DEBIT' },
+  { text: '500 रुपये उधार', label: 'DEBIT' },
+  { text: 'ramesh ko 500 diye', label: 'DEBIT' },
+  { text: 'रमेश को 500 रुपये दिए', label: 'DEBIT' },
+  { text: '300 rupaye baki hai', label: 'DEBIT' },
+  { text: '300 रुपये बाकी', label: 'DEBIT' },
+  { text: 'udhar khate mein likho', label: 'DEBIT' },
+  { text: 'aap diye 350', label: 'DEBIT' },
+  { text: 'lena hai 200', label: 'DEBIT' },
+  { text: 'लेना है 200', label: 'DEBIT' },
+  // CREDIT (Subtract from Udhaar / Customer paid shopkeeper)
+  { text: '200 rupaye mil gaye', label: 'CREDIT' },
+  { text: '200 रुपये मिल गए', label: 'CREDIT' },
+  { text: 'suresh ji se 200 rupaye praapt kiye', label: 'CREDIT' },
+  { text: 'सुरेश जी से 200 रुपये प्राप्त किए', label: 'CREDIT' },
+  { text: 'durva ji 200 rupaye prapt hua', label: 'CREDIT' },
+  { text: 'दुर्वा जी 200 रुपये प्राप्त हुआ', label: 'CREDIT' },
+  { text: '200 rupaye paye', label: 'CREDIT' },
+  { text: '200 रुपये पाए', label: 'CREDIT' },
+  { text: '500 rupaye jama', label: 'CREDIT' },
+  { text: '500 रुपये जमा', label: 'CREDIT' },
+  { text: 'suresh ne 200 diye', label: 'CREDIT' },
+  { text: 'सुरेश ने 200 रुपये दिए', label: 'CREDIT' },
+  { text: 'unhone 500 diye', label: 'CREDIT' },
+  { text: 'उन्होंने 500 दिए', label: 'CREDIT' },
+  { text: '200 wapas kiye', label: 'CREDIT' },
+  { text: '200 वापस दिए', label: 'CREDIT' },
+  { text: 'aap paye 500 upi received', label: 'CREDIT' },
+  { text: 'cash received 300', label: 'CREDIT' },
+];
 
 class VoiceLedgerMLService {
   private learnedAliases: Record<string, string> = {};
   private learnedGrammarRules: Record<string, 'DEBIT' | 'CREDIT'> = {};
   private trainingSamples: MLTrainingSample[] = [];
+  private nbWeights: NaiveBayesWeights = this.createEmptyNB();
   private isLoaded: boolean = false;
 
   constructor() {
+    this.seedDefaultModelWeights();
     this.loadFromStorage();
+  }
+
+  private createEmptyNB(): NaiveBayesWeights {
+    return {
+      classDocCounts: { DEBIT: 0, CREDIT: 0 },
+      tokenCounts: { DEBIT: {}, CREDIT: {} },
+      totalTokens: { DEBIT: 0, CREDIT: 0 },
+    };
+  }
+
+  private extractNgrams(text: string): string[] {
+    const stopWords = new Set(['rupaye', 'rupees', 'rupee', 'rs', 'inr', 'रुपये', 'रुपया', 'रुपए', 'रु', 'ji', 'जी']);
+    const tokens = text
+      .toLowerCase()
+      .replace(/[0-9०-९₹.,!?'"()]/g, ' ')
+      .split(/\s+/)
+      .map(t => t.trim())
+      .filter(t => t.length >= 2 && !stopWords.has(t));
+
+    const ngrams: string[] = [...tokens];
+    for (let i = 0; i < tokens.length - 1; i++) {
+      ngrams.push(`${tokens[i]}_${tokens[i + 1]}`);
+    }
+    return ngrams;
+  }
+
+  private seedDefaultModelWeights(): void {
+    this.nbWeights = this.createEmptyNB();
+    for (const item of PRETRAINED_CORPUS) {
+      this.trainNaiveBayesSample(item.text, item.label, 2);
+    }
+  }
+
+  public trainNaiveBayesSample(text: string, label: 'DEBIT' | 'CREDIT', weight = 3): void {
+    const features = this.extractNgrams(text);
+    if (features.length === 0) return;
+    this.nbWeights.classDocCounts[label] += weight;
+    for (const feat of features) {
+      this.nbWeights.tokenCounts[label][feat] = (this.nbWeights.tokenCounts[label][feat] || 0) + weight;
+      this.nbWeights.totalTokens[label] += weight;
+    }
+  }
+
+  /**
+   * Predicts DEBIT vs CREDIT using Multinomial Naive Bayes posterior probability
+   */
+  public classifyTransactionType(text: string): { type: 'DEBIT' | 'CREDIT'; confidence: number; reason: string } {
+    const features = this.extractNgrams(text);
+    const totalDocs = this.nbWeights.classDocCounts.DEBIT + this.nbWeights.classDocCounts.CREDIT;
+    if (totalDocs === 0 || features.length === 0) {
+      return { type: 'DEBIT', confidence: 0.5, reason: 'ML Default (insufficient features)' };
+    }
+
+    const vocab = new Set([
+      ...Object.keys(this.nbWeights.tokenCounts.DEBIT),
+      ...Object.keys(this.nbWeights.tokenCounts.CREDIT),
+    ]);
+    const vocabSize = Math.max(1, vocab.size);
+
+    let logProbDebit = Math.log((this.nbWeights.classDocCounts.DEBIT + 1) / (totalDocs + 2));
+    let logProbCredit = Math.log((this.nbWeights.classDocCounts.CREDIT + 1) / (totalDocs + 2));
+
+    for (const feat of features) {
+      const dCount = this.nbWeights.tokenCounts.DEBIT[feat] || 0;
+      const cCount = this.nbWeights.tokenCounts.CREDIT[feat] || 0;
+      logProbDebit += Math.log((dCount + 1) / (this.nbWeights.totalTokens.DEBIT + vocabSize));
+      logProbCredit += Math.log((cCount + 1) / (this.nbWeights.totalTokens.CREDIT + vocabSize));
+    }
+
+    const maxLog = Math.max(logProbDebit, logProbCredit);
+    const expD = Math.exp(logProbDebit - maxLog);
+    const expC = Math.exp(logProbCredit - maxLog);
+    const probDebit = expD / (expD + expC);
+    const probCredit = expC / (expD + expC);
+
+    if (probCredit > probDebit) {
+      return {
+        type: 'CREDIT',
+        confidence: Math.round(probCredit * 100),
+        reason: `ML Naive Bayes (${Math.round(probCredit * 100)}% CREDIT)`,
+      };
+    }
+    return {
+      type: 'DEBIT',
+      confidence: Math.round(probDebit * 100),
+      reason: `ML Naive Bayes (${Math.round(probDebit * 100)}% DEBIT)`,
+    };
   }
 
   /**
@@ -69,6 +202,11 @@ class VoiceLedgerMLService {
         this.trainingSamples = JSON.parse(storedSamples);
       }
 
+      const storedNB = localStorage.getItem(STORAGE_KEY_NB);
+      if (storedNB) {
+        this.nbWeights = JSON.parse(storedNB);
+      }
+
       this.isLoaded = true;
     } catch (e) {
       console.warn('VoiceLedgerMLService load warning:', e);
@@ -84,6 +222,7 @@ class VoiceLedgerMLService {
       localStorage.setItem(STORAGE_KEY_ALIASES, JSON.stringify(this.learnedAliases));
       localStorage.setItem(STORAGE_KEY_GRAMMAR, JSON.stringify(this.learnedGrammarRules));
       localStorage.setItem(STORAGE_KEY_SAMPLES, JSON.stringify(this.trainingSamples));
+      localStorage.setItem(STORAGE_KEY_NB, JSON.stringify(this.nbWeights));
     } catch (e) {
       console.warn('VoiceLedgerMLService save warning:', e);
     }
@@ -215,6 +354,11 @@ class VoiceLedgerMLService {
       }
     }
 
+    // 2.5 Online Naive Bayes Weight Update (learns from this mistake immediately)
+    if (rawTranscript && rawTranscript.trim()) {
+      this.trainNaiveBayesSample(rawTranscript, correctedType, 4);
+    }
+
     // 3. Record Training Sample
     const sample: MLTrainingSample = {
       id: `train_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -253,11 +397,13 @@ class VoiceLedgerMLService {
     this.learnedAliases = {};
     this.learnedGrammarRules = {};
     this.trainingSamples = [];
+    this.seedDefaultModelWeights();
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem(STORAGE_KEY_ALIASES);
         localStorage.removeItem(STORAGE_KEY_GRAMMAR);
         localStorage.removeItem(STORAGE_KEY_SAMPLES);
+        localStorage.removeItem(STORAGE_KEY_NB);
       } catch (e) {}
     }
   }
