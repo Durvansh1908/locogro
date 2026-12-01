@@ -206,21 +206,21 @@ export function determineLedgerTypeWithGrammar(text: string): { type: 'DEBIT' | 
     return { type: 'CREDIT', grammarReason: 'Explicit Aap Paye (+)' };
   }
 
-  // Rule 5: Credit keywords & similar phonetic/Hindi/Hinglish variants
-  const creditRegex = /(prapt|praapt|prapti|parapt|mila|mili|mile|mil\s*gaya|jama|paid|pay\b|(?<!ru)\b(paye|paaye|paya|paaya|payi|paayi)\b|received|receive|recieved|settled|cleared|chukta|chukaya|aaya|aaye|aayi|wapas|vasool|wasool|bheja|bheje|collected|deposit|deposited|प्राप्त|प्राप्ति|प्रापत|मिला|मिले|मिली|मिल\s*गया|जमा|चुका|चुकाया|चुकता|पेमेंट|नकद|वसूल|भुगतान|पाए|पाये|पाया|पायी|पाय|आए|आया|आई|वापस|भेजा|भेजे)/i;
+  // Rule 5: Credit keywords & similar phonetic/Hindi/Hinglish variants (customer paid -> subtract from udhaar)
+  const creditRegex = /(prapt|praapt|prapti|parapt|mila|mili|mile|mil\s*gaya|jama|paid|pay\b|(?<!ru)\b(paye|paaye|paya|paaya|payi|paayi)\b|received|receive|recieved|settled|cleared|chukta|chukaya|aaya|aaye|aayi|wapas|vasool|wasool|bheja|bheje|collected|deposit|deposited|unhone\s+diye|प्राप्त|प्राप्ति|प्रापत|मिला|मिले|मिली|मिल\s*गया|जमा|चुका|चुकाया|चुकता|पेमेंट|नकद|वसूल|भुगतान|पाए|पाये|पाया|पायी|पाय|आए|आया|आई|वापस|भेजा|भेजे|उन्होंने\s+दिए)/i;
   if (creditRegex.test(lower) || creditRegex.test(clean)) {
-    return { type: 'CREDIT', grammarReason: 'Credit keyword detected (प्राप्त / जमा / पाए / Aap Paye +)' };
+    return { type: 'CREDIT', grammarReason: 'Credit keyword detected (प्राप्त / जमा / पाए -> उधार से घटेगा)' };
   }
 
   // Rule 5b: "<Name> se ..." (from customer) without explicit debit keyword -> CREDIT
-  if ((/\bse\b/i.test(lower) || /(^|\s)से(\s|$)/.test(clean)) && !/(udhar|udhaar|udaar|udhari|baki|baaki|उधार|उधर|उधारी|बाकी)/i.test(clean)) {
-    return { type: 'CREDIT', grammarReason: 'Customer payment direction ("से" -> Aap Paye +)' };
+  if ((/\bse\b/i.test(lower) || /(^|\s)से(\s|$)/.test(clean)) && !/(udhar|udhaar|udaar|udhari|baki|baaki|lene\s+hain|lena\s+hai|उधार|उधर|उधारी|बाकी|लेने\s+हैं|लेना\s+है)/i.test(clean)) {
+    return { type: 'CREDIT', grammarReason: 'Customer payment direction ("से" -> उधार से घटेगा)' };
   }
 
-  // Rule 6: Debit keywords & similar phonetic/Hindi/Hinglish variants
-  const debitRegex = /(udhar|udhaar|udaar|udhari|udhaari|baki|baaki|bakaya|debit|diye|diya|de\s*diya|lent|loan|credit\s*given|उधार|उधर|उधारी|बाकी|बकाया|दिए|दिया|दे\s*दिया)/i;
+  // Rule 6: Debit keywords & similar phonetic/Hindi/Hinglish variants (to be collected -> add to udhaar)
+  const debitRegex = /(udhar|udhaar|udaar|udhari|udhaari|baki|baaki|bakaya|debit|diye|diya|de\s*diya|lene\s+hain|lena\s+hai|lent|loan|credit\s*given|उधार|उधर|उधारी|बाकी|बकाया|दिए|दिया|दे\s*दिया|लेने\s+हैं|लेना\s+है)/i;
   if (debitRegex.test(lower) || debitRegex.test(clean)) {
-    return { type: 'DEBIT', grammarReason: 'Debit keyword detected (उधार / बाकी / दिए / Aap Diye -)' };
+    return { type: 'DEBIT', grammarReason: 'Debit keyword detected (उधार / बाकी / लेने हैं -> खाते में जुड़ेगा)' };
   }
 
   // Rule 7: Fuzzy phonetic fallback for slightly misspelled ASR keywords (Sim >= 0.78)
