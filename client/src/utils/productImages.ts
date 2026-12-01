@@ -7,34 +7,53 @@
 
 export const CURATED_PRODUCT_IMAGES: Record<string, string> = {
   // Atta & Flours
-  'aashirvaad': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
-  'atta': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
-  'fortune chakki': 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=400&q=80',
-  'flour': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
-  'maida': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
-  'besan': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
+  'aashirvaad': '/products/aashirvaad-atta.png',
+  'atta': '/products/aashirvaad-atta.png',
+  'fortune chakki': '/products/fortune-atta.jpg',
+  'flour': '/products/aashirvaad-atta.png',
+  'maida': '/products/aashirvaad-atta.png',
+  'besan': '/products/sai-besan.jpg',
+  'sai besan': '/products/sai-besan.jpg',
+  'rava': '/products/melam-rava.jpg',
+  'suji': '/products/melam-rava.jpg',
+  'semolina': '/products/melam-rava.jpg',
 
   // Oils & Ghee
-  'refined oil': 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80',
-  'fortune sunlite': 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80',
+  'refined oil': '/products/fortune-oil.jpg',
+  'fortune sunlite': '/products/fortune-oil.jpg',
+  'sunflower oil': '/products/fortune-oil.jpg',
   'ghee': 'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=400&q=80',
   'amul pure ghee': 'https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=400&q=80',
-  'mustard oil': 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80',
-  'saffola': 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80',
+  'mustard oil': '/products/fortune-oil.jpg',
+  'saffola': '/products/fortune-oil.jpg',
 
   // Rice & Grains
-  'basmati': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
-  'india gate': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
-  'rice': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
-  'chawal': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
-  'poha': 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80',
+  'basmati': '/products/india-gate-basmati.jpg',
+  'india gate': '/products/india-gate-basmati.jpg',
+  'rice': '/products/india-gate-basmati.jpg',
+  'chawal': '/products/india-gate-basmati.jpg',
+  'poha': '/products/ganesh-poha.jpg',
+  'ganesh': '/products/ganesh-poha.jpg',
 
   // Dal & Pulses
   'toor dal': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
-  'moong dal': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
+  'moong dal': '/products/bikaji-moong-dal.png',
+  'bikaji': '/products/bikaji-moong-dal.png',
   'chana dal': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
-  'dal': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
+  'dal': '/products/bikaji-moong-dal.png',
   'pulses': 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
+  'cashew': '/products/vedaka-cashew.jpg',
+  'kaju': '/products/vedaka-cashew.jpg',
+  'vedaka': '/products/vedaka-cashew.jpg',
+
+  // Snacks & Masala
+  'parle': '/products/parle-g.jpg',
+  'biscuit': '/products/parle-g.jpg',
+  'kurkure': '/products/kurkure.jpg',
+  'maggi': '/products/maggi-masala.jpg',
+  'masala': '/products/maggi-masala.jpg',
+  'pulav': '/products/veg-pulav-masala.jpg',
+  'emunah': '/products/veg-pulav-masala.jpg',
 
   // Salt & Sugar
   'tata salt': 'https://images.unsplash.com/photo-1518110903417-6447c4583167?auto=format&fit=crop&w=400&q=80',
