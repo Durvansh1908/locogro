@@ -56,12 +56,12 @@ export const CURATED_PRODUCT_IMAGES: Record<string, string> = {
   'emunah': '/products/veg-pulav-masala.jpg',
 
   // Salt & Sugar
-  'tata salt': 'https://images.unsplash.com/photo-1518110903417-6447c4583167?auto=format&fit=crop&w=400&q=80',
-  'salt': 'https://images.unsplash.com/photo-1518110903417-6447c4583167?auto=format&fit=crop&w=400&q=80',
-  'namak': 'https://images.unsplash.com/photo-1518110903417-6447c4583167?auto=format&fit=crop&w=400&q=80',
-  'madhur': 'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80',
-  'sugar': 'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80',
-  'chini': 'https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80',
+  'tata salt': '/products/tata-salt.png',
+  'salt': '/products/tata-salt.png',
+  'namak': '/products/tata-salt.png',
+  'madhur': '/products/madhur-sugar.png',
+  'sugar': '/products/madhur-sugar.png',
+  'chini': '/products/madhur-sugar.png',
 
   // Tea & Beverages
   'tata tea': 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=400&q=80',
