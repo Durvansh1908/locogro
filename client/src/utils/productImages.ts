@@ -112,18 +112,18 @@ const FALLBACK_GROCERY_IMAGE = 'https://images.unsplash.com/photo-1542838132-92c
 export function resolveProductImage(product?: { name?: string; category?: string; image_url?: string } | null): string {
   if (!product) return FALLBACK_GROCERY_IMAGE;
 
-  // 1. If explicit valid image_url is stored, use it
-  if (product.image_url && product.image_url.startsWith('http') && !product.image_url.includes('example.com')) {
-    return product.image_url;
-  }
-
   const nameLower = (product.name || '').toLowerCase();
 
-  // 2. Keyword match on product name
+  // 1. Prefer curated authentic Kirana product photos when matched by name
   for (const [keyword, url] of Object.entries(CURATED_PRODUCT_IMAGES)) {
     if (nameLower.includes(keyword)) {
       return url;
     }
+  }
+
+  // 2. Otherwise use explicit stored image_url if valid
+  if (product.image_url && (product.image_url.startsWith('http') || product.image_url.startsWith('/')) && !product.image_url.includes('example.com')) {
+    return product.image_url;
   }
 
   // 3. Category match
