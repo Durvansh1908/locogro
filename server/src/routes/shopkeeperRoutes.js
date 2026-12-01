@@ -9,6 +9,11 @@ import {
   generateQrSvgString,
   isValidShopCode,
 } from '../utils/shopCodeHelper.js';
+import {
+  DUPLICATE_PHONE_MESSAGE,
+  extractPhoneDigits,
+  isPhoneAlreadyRegistered,
+} from '../utils/phoneHelper.js';
 
 const router = express.Router();
 
@@ -467,7 +472,21 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    const cleanDigits = phone.replace(/[^0-9]/g, '').slice(-10);
+    const cleanDigits = extractPhoneDigits(phone);
+    if (cleanDigits.length < 10) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter a valid 10-digit mobile number.',
+      });
+    }
+
+    if (await isPhoneAlreadyRegistered(cleanDigits)) {
+      return res.status(409).json({
+        success: false,
+        error: DUPLICATE_PHONE_MESSAGE,
+      });
+    }
+
     const cleanPhone = `+91${cleanDigits}`;
     const storeSlug = store_name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'store';
     const shopkeeper_id = `shop_${storeSlug}_${Date.now().toString().slice(-4)}`;
@@ -493,33 +512,6 @@ router.post('/register', async (req, res) => {
     };
 
     if (mongoose.connection.readyState === 1) {
-      // Check if phone already registered
-      let existing = await Shopkeeper.findOne({
-        phone: { $regex: cleanDigits },
-      });
-
-      if (existing) {
-        existing.store_name = store_name.trim();
-        existing.owner_name = owner_name.trim();
-        if (address) existing.address = address.trim();
-        if (city) existing.city = city.trim();
-        existing.vpa = defaultVpa;
-        existing.category = category.trim();
-        if (pin) existing.pin = pin.trim();
-        if (!existing.shop_code) existing.shop_code = shopCode;
-        if (existing.is_active === undefined) existing.is_active = true;
-        await existing.save();
-
-        memoryStore.shopkeeper = existing.toObject();
-
-        return res.status(200).json({
-          success: true,
-          message: 'Store profile updated successfully!',
-          shopkeeper: existing,
-          storeUrl: `/store/${existing.shop_code || existing.shopkeeper_id}`,
-        });
-      }
-
       const created = await Shopkeeper.create(newShopkeeperData);
       memoryStore.shopkeeper = created.toObject();
 

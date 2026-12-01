@@ -629,9 +629,24 @@ export default function UnifiedAuthPage() {
 
           {/* Error Message */}
           {errorMsg && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2.5 animate-in fade-in">
-              <span className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5">⚠️</span>
-              <div className="flex-1">{errorMsg}</div>
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center justify-between gap-2.5 animate-in fade-in">
+              <div className="flex items-start gap-2.5 flex-1">
+                <span className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5">⚠️</span>
+                <div className="flex-1">{errorMsg}</div>
+              </div>
+              {authMode === 'register' && errorMsg.toLowerCase().includes('already registered') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginIdentifier(accountType === 'customer' ? customerPhone : phone);
+                    setAuthMode('login');
+                    setErrorMsg('');
+                  }}
+                  className="underline text-xs font-black text-rose-950 whitespace-nowrap flex-shrink-0"
+                >
+                  Sign In &rarr;
+                </button>
+              )}
             </div>
           )}
 

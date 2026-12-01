@@ -2163,9 +2163,9 @@ export default function StorefrontPage({ params }: { params: { shopCode?: string
                       <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-bold flex items-center justify-between gap-1.5">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span className="truncate">{authError}</span>
+                          <span>{authError}</span>
                         </div>
-                        {authTab === 'register' && authError.includes('already exists') && (
+                        {authTab === 'register' && (authError.toLowerCase().includes('already exists') || authError.toLowerCase().includes('already registered')) && (
                           <button
                             type="button"
                             onClick={() => { setAuthTab('login'); setAuthError(''); }}
@@ -2730,9 +2730,9 @@ export default function StorefrontPage({ params }: { params: { shopCode?: string
               <div className="mb-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span className="truncate">{authError}</span>
+                  <span>{authError}</span>
                 </div>
-                {authTab === 'register' && authError.includes('already exists') && (
+                {authTab === 'register' && (authError.toLowerCase().includes('already exists') || authError.toLowerCase().includes('already registered')) && (
                   <button
                     type="button"
                     onClick={() => { setAuthTab('login'); setAuthError(''); }}
@@ -2876,11 +2876,6 @@ export default function StorefrontPage({ params }: { params: { shopCode?: string
                   <LogIn className="w-4 h-4" />
                   {authLoading ? 'Verifying Account...' : 'Sign In & Continue Shopping'}
                 </button>
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 space-y-0.5">
-                  <div className="font-bold text-slate-700">Quick Demo Accounts:</div>
-                  <div>• Durva: <code className="text-emerald-700 font-bold">8692939033</code> (PIN: 1234)</div>
-                  <div>• Amit: <code className="text-emerald-700 font-bold">9810556677</code> (PIN: 1234)</div>
-                </div>
               </form>
             ) : (
               <form onSubmit={handleCustomerRegister} className="space-y-3">

@@ -1,6 +1,11 @@
 import mongoose from 'mongoose';
 import { Customer } from '../models/Customer.js';
 import { memoryStore } from '../utils/memoryStore.js';
+import {
+  DUPLICATE_PHONE_MESSAGE,
+  extractPhoneDigits,
+  isPhoneAlreadyRegistered,
+} from '../utils/phoneHelper.js';
 
 /**
  * Register a new LocoGro Customer Account
@@ -23,7 +28,7 @@ export const registerCustomer = async (req, res) => {
       });
     }
 
-    const cleanDigits = phone.replace(/[^0-9]/g, '').slice(-10);
+    const cleanDigits = extractPhoneDigits(phone);
     if (cleanDigits.length < 10) {
       return res.status(400).json({
         success: false,
@@ -31,46 +36,17 @@ export const registerCustomer = async (req, res) => {
       });
     }
 
+    if (await isPhoneAlreadyRegistered(cleanDigits)) {
+      return res.status(409).json({
+        success: false,
+        error: DUPLICATE_PHONE_MESSAGE,
+      });
+    }
+
     const cleanPhone = `+91${cleanDigits}`;
     const cleanPin = (pin || '1234').toString().trim() || '1234';
 
-    // Check if customer already exists in database
     if (mongoose.connection.readyState === 1) {
-      const existing = await Customer.findOne({
-        phone: { $regex: cleanDigits },
-      });
-
-      if (existing) {
-        // Frictionless auto-login and credential sync: Update PIN to user's desired PIN and log them in!
-        const token = `locogro_cust_token_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-        existing.auth_token = token;
-        existing.is_registered = true;
-        existing.pin = cleanPin;
-        if (address && address.trim()) {
-          existing.address = address.trim();
-        }
-        if (name && name.trim()) {
-          existing.name = name.trim();
-        }
-        existing.last_updated = new Date().toISOString();
-        await existing.save();
-
-        return res.status(200).json({
-          success: true,
-          auto_logged_in: true,
-          message: `Welcome back, ${existing.name}! Logged in to your LocoGro account.`,
-          customer: {
-            customer_id: existing.customer_id,
-            name: existing.name,
-            phone: existing.phone,
-            address: existing.address || '',
-            current_balance: existing.current_balance || 0,
-            role: 'customer',
-          },
-          token,
-        });
-      }
-
       const customer_id = `cust_${Date.now().toString().slice(-6)}`;
       const token = `locogro_cust_token_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
@@ -104,30 +80,6 @@ export const registerCustomer = async (req, res) => {
     }
 
     // In-memory fallback
-    const existing = memoryStore.customers.find((c) => c.phone && c.phone.includes(cleanDigits));
-    if (existing) {
-      const token = `locogro_cust_token_${Date.now()}`;
-      existing.auth_token = token;
-      existing.is_registered = true;
-      existing.pin = cleanPin;
-      if (address && address.trim()) existing.address = address.trim();
-      if (name && name.trim()) existing.name = name.trim();
-      return res.status(200).json({
-        success: true,
-        auto_logged_in: true,
-        message: `Welcome back, ${existing.name}! Logged in to your LocoGro account.`,
-        customer: {
-          customer_id: existing.customer_id,
-          name: existing.name,
-          phone: existing.phone,
-          address: existing.address || '',
-          current_balance: existing.current_balance || 0,
-          role: 'customer',
-        },
-        token,
-      });
-    }
-
     const customer_id = `cust_${Date.now().toString().slice(-6)}`;
     const token = `locogro_cust_token_${Date.now()}`;
     const newCustomer = {

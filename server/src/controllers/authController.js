@@ -6,6 +6,11 @@ import { memoryStore } from '../utils/memoryStore.js';
 import { identifyUser } from '../middleware/authMiddleware.js';
 import { generateUniqueShopCode } from '../utils/shopCodeHelper.js';
 import { syncShopkeeperToMySQL, syncCustomerToMySQL, syncProductToMySQL } from '../config/mysql.js';
+import {
+  DUPLICATE_PHONE_MESSAGE,
+  extractPhoneDigits,
+  isPhoneAlreadyRegistered,
+} from '../utils/phoneHelper.js';
 
 /**
  * Unified Registration: Register as Customer OR Register as Shopkeeper
@@ -47,11 +52,18 @@ export const register = async (req, res) => {
       });
     }
 
-    const cleanDigits = String(phone).replace(/[^0-9]/g, '').slice(-10);
+    const cleanDigits = extractPhoneDigits(phone);
     if (cleanDigits.length < 10) {
       return res.status(400).json({
         success: false,
         error: 'Please enter a valid 10-digit mobile number.',
+      });
+    }
+
+    if (await isPhoneAlreadyRegistered(cleanDigits)) {
+      return res.status(409).json({
+        success: false,
+        error: DUPLICATE_PHONE_MESSAGE,
       });
     }
 
@@ -93,32 +105,6 @@ export const register = async (req, res) => {
       const redirectUrl = validatedShop ? `/store/${validatedShop.shop_code || validatedShop.shopkeeper_id}` : '/#find-shop';
 
       if (mongoose.connection.readyState === 1) {
-        let existing = await Customer.findOne({ phone: { $regex: cleanDigits } });
-        if (existing) {
-          existing.name = customerName;
-          existing.pin = effectivePin;
-          if (address) existing.address = address.trim();
-          existing.role = 'customer';
-          existing.auth_token = token;
-          existing.is_registered = true;
-          if (validatedShop) existing.shopkeeper_id = validatedShop.shopkeeper_id;
-          existing.last_updated = new Date().toISOString();
-          await existing.save();
-
-          syncCustomerToMySQL(existing).catch(() => {});
-
-          return res.status(200).json({
-            success: true,
-            message: `Welcome back, ${existing.name}! Logged in as Customer.`,
-            role: 'customer',
-            user: existing,
-            customer: existing,
-            redirectUrl,
-            selectedShop: validatedShop || null,
-            token,
-          });
-        }
-
         const customer_id = `cust_${Date.now().toString().slice(-6)}`;
         const newCustomer = await Customer.create({
           customer_id,
@@ -149,25 +135,6 @@ export const register = async (req, res) => {
       }
 
       // In-Memory Fallback
-      let existingMem = memoryStore.customers.find((c) => c.phone && c.phone.includes(cleanDigits));
-      if (existingMem) {
-        existingMem.name = customerName;
-        existingMem.pin = effectivePin;
-        existingMem.role = 'customer';
-        existingMem.auth_token = token;
-        if (validatedShop) existingMem.shopkeeper_id = validatedShop.shopkeeper_id;
-        return res.status(200).json({
-          success: true,
-          message: `Welcome back, ${existingMem.name}! Logged in as Customer.`,
-          role: 'customer',
-          user: existingMem,
-          customer: existingMem,
-          redirectUrl,
-          selectedShop: validatedShop || null,
-          token,
-        });
-      }
-
       const memCust = {
         customer_id: `cust_${Date.now().toString().slice(-6)}`,
         shopkeeper_id: validatedShop ? validatedShop.shopkeeper_id : null,
@@ -232,38 +199,6 @@ export const register = async (req, res) => {
     };
 
     if (mongoose.connection.readyState === 1) {
-      let existingShop = await Shopkeeper.findOne({ phone: { $regex: cleanDigits } });
-      if (existingShop) {
-        existingShop.store_name = shopName;
-        existingShop.owner_name = owner;
-        if (address) existingShop.address = address.trim();
-        if (city) existingShop.city = city.trim();
-        existingShop.vpa = defaultVpa;
-        existingShop.pin = effectivePin;
-        existingShop.role = 'shopkeeper';
-        existingShop.auth_token = shopToken;
-        if (!existingShop.shop_code) {
-          existingShop.shop_code = shopCode;
-        }
-        if (existingShop.is_active === undefined) {
-          existingShop.is_active = true;
-        }
-        await existingShop.save();
-
-        memoryStore.shopkeeper = existingShop.toObject();
-        syncShopkeeperToMySQL(existingShop).catch(() => {});
-
-        return res.status(200).json({
-          success: true,
-          message: 'Store profile updated successfully!',
-          role: 'shopkeeper',
-          user: existingShop,
-          shopkeeper: existingShop,
-          redirectUrl: '/demo',
-          token: shopToken,
-        });
-      }
-
       const createdShop = await Shopkeeper.create(shopData);
       memoryStore.shopkeeper = createdShop.toObject();
       syncShopkeeperToMySQL(createdShop).catch(() => {});
