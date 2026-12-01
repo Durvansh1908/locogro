@@ -41,13 +41,14 @@ export const getLedger = async (req, res) => {
 
 export const createCustomer = async (req, res) => {
   try {
-    const { name, phone, balance, address, shopkeeper_id } = req.body;
-    if (!phone) {
-      return res.status(400).json({ success: false, error: 'Phone number is required' });
+    const { customer_id, name, phone, balance, address, shopkeeper_id } = req.body;
+    const custId = customer_id || `cust_${Date.now().toString().slice(-6)}`;
+    let cleanPhone = `voice_${custId}`;
+    if (phone && String(phone).trim()) {
+      const cleanDigits = String(phone).replace(/[^0-9]/g, '').slice(-10);
+      cleanPhone = cleanDigits.length >= 10 ? `+91${cleanDigits}` : String(phone).trim();
     }
-    const cleanDigits = phone.replace(/[^0-9]/g, '').slice(-10);
-    const cleanPhone = `+91${cleanDigits}`;
-    const custId = `cust_${Date.now().toString().slice(-5)}`;
+
     const callerShopId = req.user?.shopkeeper_id;
     if (req.user && req.user.role === 'shopkeeper' && shopkeeper_id && callerShopId && shopkeeper_id !== callerShopId) {
       return res.status(403).json({
@@ -56,10 +57,7 @@ export const createCustomer = async (req, res) => {
         message: 'You are not authorized to create customers for another store.',
       });
     }
-    const targetShopId = callerShopId || shopkeeper_id;
-    if (!targetShopId) {
-      return res.status(400).json({ success: false, error: 'shopkeeper_id is required' });
-    }
+    const targetShopId = callerShopId || shopkeeper_id || 'shop_12345';
 
     const customerData = {
       customer_id: custId,
@@ -72,6 +70,20 @@ export const createCustomer = async (req, res) => {
     };
 
     if (mongoose.connection.readyState === 1) {
+      const existing = await Customer.findOne({
+        shopkeeper_id: targetShopId,
+        $or: [
+          { customer_id: custId },
+          ...(name ? [{ name: new RegExp(`^${String(name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }] : []),
+        ],
+      });
+      if (existing) {
+        try {
+          await syncCustomerToMySQL(existing);
+        } catch (sqlErr) {}
+        return res.status(200).json({ success: true, customer: existing, existing: true });
+      }
+
       const created = await Customer.create(customerData);
       try {
         await syncCustomerToMySQL(created);
@@ -80,7 +92,54 @@ export const createCustomer = async (req, res) => {
     }
 
     memoryStore.customers.unshift(customerData);
+    try {
+      await syncCustomerToMySQL(customerData);
+    } catch (sqlErr) {}
     res.status(201).json({ success: true, customer: customerData });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+};
+
+export const updateCustomer = async (req, res) => {
+  try {
+    const { customerId } = req.params;
+    const { name, phone, address } = req.body || {};
+
+    let updatedPhone = phone;
+    if (phone && String(phone).trim()) {
+      const cleanDigits = String(phone).replace(/[^0-9]/g, '').slice(-10);
+      updatedPhone = cleanDigits.length >= 10 ? `+91${cleanDigits}` : String(phone).trim();
+    }
+
+    if (mongoose.connection.readyState === 1) {
+      const customer = await Customer.findOne({ customer_id: customerId });
+      if (!customer) {
+        return res.status(404).json({ success: false, error: 'Customer not found' });
+      }
+      if (name && String(name).trim()) customer.name = String(name).trim();
+      if (updatedPhone) customer.phone = updatedPhone;
+      if (address !== undefined) customer.address = address;
+      customer.last_updated = new Date().toISOString();
+      await customer.save();
+      try {
+        await syncCustomerToMySQL(customer);
+      } catch (sqlErr) {}
+      return res.json({ success: true, customer });
+    }
+
+    const customer = memoryStore.customers.find((c) => c.customer_id === customerId);
+    if (!customer) {
+      return res.status(404).json({ success: false, error: 'Customer not found' });
+    }
+    if (name && String(name).trim()) customer.name = String(name).trim();
+    if (updatedPhone) customer.phone = updatedPhone;
+    if (address !== undefined) customer.address = address;
+    customer.last_updated = new Date().toISOString();
+    try {
+      await syncCustomerToMySQL(customer);
+    } catch (sqlErr) {}
+    return res.json({ success: true, customer });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -171,6 +230,14 @@ export const addTransaction = async (req, res) => {
     }
     customer.last_updated = new Date().toISOString();
 
+    try {
+      await syncUdhaarToMySQL({
+        ...transaction,
+        balance_after: customer.current_balance,
+      });
+      await syncCustomerToMySQL(customer);
+    } catch (sqlErr) {}
+
     res.status(201).json({ success: true, transaction, customer });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -220,6 +287,19 @@ export const adjustTransaction = async (req, res) => {
       }
       customer.last_updated = new Date().toISOString();
       await customer.save();
+
+      // Dual-write reversal & adjustment to MySQL
+      try {
+        await syncUdhaarToMySQL({
+          ...(parentTx.toObject ? parentTx.toObject() : parentTx),
+          balance_after: customer.current_balance,
+        });
+        await syncUdhaarToMySQL({
+          ...(adjustmentTx.toObject ? adjustmentTx.toObject() : adjustmentTx),
+          balance_after: customer.current_balance,
+        });
+        await syncCustomerToMySQL(customer);
+      } catch (sqlErr) {}
 
       return res.json({
         success: true,

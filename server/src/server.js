@@ -11,7 +11,7 @@ import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
-import { testMySQLConnection, getMySQLPool } from './config/mysql.js';
+import { testMySQLConnection, getMySQLPool, getMySQLConnectionInfo, ensureMySQLSchema } from './config/mysql.js';
 import inventoryRoutes from './routes/inventoryRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import ledgerRoutes from './routes/ledgerRoutes.js';
@@ -57,6 +57,7 @@ app.get('/health', async (req, res) => {
   } catch (e) {
     mysqlStatus = 'disconnected';
   }
+  const mysqlInfo = getMySQLConnectionInfo();
 
   res.json({
     status: 'healthy',
@@ -69,11 +70,99 @@ app.get('/health', async (req, res) => {
       },
       mysql: {
         status: mysqlStatus,
-        database: 'locogro',
-        host: '127.0.0.1:3306',
+        database: mysqlInfo.database,
+        host: mysqlInfo.host,
+        ssl: mysqlInfo.ssl,
       },
     },
   });
+});
+
+// Live Database Inspector endpoint (MySQL -> MongoDB -> Memory fallback)
+app.get('/api/v1/database', async (req, res) => {
+  const allowedTables = ['customers', 'orders', 'products', 'udhaar_transactions'];
+  const requested = String(req.query.table || 'customers');
+  const table = allowedTables.includes(requested) ? requested : 'customers';
+
+  try {
+    const pool = getMySQLPool();
+    await ensureMySQLSchema();
+    const mysqlInfo = getMySQLConnectionInfo();
+    const [[cCount]] = await pool.query('SELECT COUNT(*) AS cnt FROM customers');
+    const [[oCount]] = await pool.query('SELECT COUNT(*) AS cnt FROM orders');
+    const [[pCount]] = await pool.query('SELECT COUNT(*) AS cnt FROM products');
+    const [[uCount]] = await pool.query('SELECT COUNT(*) AS cnt FROM udhaar_transactions');
+    const [rows] = await pool.query(`SELECT * FROM \`${table}\` ORDER BY id DESC LIMIT 100`);
+
+    return res.json({
+      success: true,
+      engine: 'MySQL',
+      stats: {
+        db_path: `mysql://${mysqlInfo.host}/${mysqlInfo.database}`,
+        counts: {
+          customers: cCount?.cnt || 0,
+          orders: oCount?.cnt || 0,
+          products: pCount?.cnt || 0,
+          udhaar_transactions: uCount?.cnt || 0,
+        },
+      },
+      rows,
+    });
+  } catch (sqlErr) {
+    // Fallback to MongoDB or MemoryStore if MySQL is offline
+    if (mongoose.connection.readyState === 1) {
+      const db = mongoose.connection.db;
+      const collectionMap = {
+        customers: 'customers',
+        orders: 'orders',
+        products: 'products',
+        udhaar_transactions: 'udhaartransactions',
+      };
+      const [cCnt, oCnt, pCnt, uCnt, rows] = await Promise.all([
+        db.collection('customers').countDocuments(),
+        db.collection('orders').countDocuments(),
+        db.collection('products').countDocuments(),
+        db.collection('udhaartransactions').countDocuments(),
+        db.collection(collectionMap[table]).find().sort({ _id: -1 }).limit(100).toArray(),
+      ]);
+      return res.json({
+        success: true,
+        engine: 'MongoDB',
+        stats: {
+          db_path: `mongodb://${mongoose.connection.host}/${mongoose.connection.name}`,
+          counts: {
+            customers: cCnt,
+            orders: oCnt,
+            products: pCnt,
+            udhaar_transactions: uCnt,
+          },
+        },
+        rows,
+      });
+    }
+
+    const { memoryStore } = await import('./utils/memoryStore.js');
+    const map = {
+      customers: memoryStore.customers || [],
+      orders: memoryStore.orders || [],
+      products: memoryStore.products || [],
+      udhaar_transactions: memoryStore.transactions || [],
+    };
+    return res.json({
+      success: true,
+      engine: 'MemoryStore',
+      stats: {
+        db_path: 'in-memory/seed-data.json',
+        counts: {
+          customers: (memoryStore.customers || []).length,
+          orders: (memoryStore.orders || []).length,
+          products: (memoryStore.products || []).length,
+          udhaar_transactions: (memoryStore.transactions || []).length,
+        },
+      },
+      rows: map[table],
+    });
+  }
 });
 
 app.get('/download-zip', (req, res) => {

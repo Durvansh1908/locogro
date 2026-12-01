@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: locogro-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: MYSQL_URL
+        sync: false
+      - key: MYSQL_SSL
+        value: "true"

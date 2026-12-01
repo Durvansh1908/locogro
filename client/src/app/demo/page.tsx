@@ -2531,6 +2531,12 @@ export default function DemoPosPage() {
     const parsed = parseVoiceLedgerCommand(rawText, customerCandidates, currentCandidate);
     setVoiceLedgerResult(parsed);
 
+    const token = typeof window !== 'undefined' ? localStorage.getItem('locogro_auth_token') : null;
+    const authHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    };
+
     // 1. Resolve Target Customer: Match existing or dynamically create new customer
     let targetCustomer: Customer | undefined;
     if (parsed.matchedCustomer) {
@@ -2541,8 +2547,9 @@ export default function DemoPosPage() {
       targetCustomer = customers.find(c => c.name.toLowerCase() === parsed.newCustomerName?.toLowerCase());
       if (!targetCustomer) {
         const activeShopId = shopkeeper?.shopkeeper_id || (typeof window !== 'undefined' ? localStorage.getItem('locogro_active_shop_id') || 'shop_12345' : 'shop_12345');
+        let createdId = `cust_${Date.now()}`;
         const newCustObj: Customer = {
-          customer_id: `cust_${Date.now()}`,
+          customer_id: createdId,
           shopkeeper_id: activeShopId,
           name: parsed.newCustomerName,
           phone: '',
@@ -2550,28 +2557,35 @@ export default function DemoPosPage() {
           address: 'Local Customer (Voice Created)',
           last_updated: new Date().toISOString()
         };
-        targetCustomer = newCustObj;
-        setCustomers(prev => [newCustObj, ...prev]);
-        setSelectedCustomer(newCustObj);
 
-        // Persist to backend asynchronously
-        try {
-          fetch('/api/v1/ledger/customers', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name: newCustObj.name,
-              phone: '',
-              shopkeeper_id: activeShopId,
-              balance: 0,
-              address: newCustObj.address
-            })
-          }).then(r => r.json()).then(d => {
-            if (d.customer?.customer_id) {
-              newCustObj.customer_id = d.customer.customer_id;
+        // Persist to backend first so customer_id stays synced across MongoDB & MySQL
+        if (!isDemoMode) {
+          try {
+            const custRes = await fetch('/api/v1/ledger/customers', {
+              method: 'POST',
+              headers: authHeaders,
+              body: JSON.stringify({
+                customer_id: createdId,
+                name: newCustObj.name,
+                phone: '',
+                shopkeeper_id: activeShopId,
+                balance: 0,
+                address: newCustObj.address
+              })
+            });
+            const custData = await custRes.json();
+            if (custData.customer?.customer_id) {
+              newCustObj.customer_id = custData.customer.customer_id;
+              if (custData.customer.phone) newCustObj.phone = custData.customer.phone;
             }
-          }).catch(e => console.warn('Customer auto-creation note:', e));
-        } catch (e) {}
+          } catch (e) {
+            console.warn('Customer auto-creation note:', e);
+          }
+        }
+
+        targetCustomer = newCustObj;
+        setCustomers(prev => [newCustObj, ...prev.filter(c => c.customer_id !== newCustObj.customer_id)]);
+        setSelectedCustomer(newCustObj);
       }
     }
 
@@ -2619,17 +2633,19 @@ export default function DemoPosPage() {
       setCustomers(prev => prev.map(c => c.customer_id === targetCustomer!.customer_id ? updatedCust : c));
       setSelectedCustomer(updatedCust);
 
-      // Persist transaction to backend
-      fetch('/api/v1/ledger/transactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer_id: targetCustomer.customer_id,
-          type: parsed.type,
-          amount: parsed.amount,
-          description: parsed.description,
-        }),
-      }).catch(err => console.warn('Transaction sync error:', err));
+      // Persist transaction to backend (MongoDB + MySQL dual-write)
+      if (!isDemoMode) {
+        fetch('/api/v1/ledger/transactions', {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({
+            customer_id: targetCustomer.customer_id,
+            type: parsed.type,
+            amount: parsed.amount,
+            description: parsed.description,
+          }),
+        }).catch(err => console.warn('Transaction sync error:', err));
+      }
 
       const actionText = parsed.type === 'DEBIT' ? 'उधार दिया (Aap Diye -)' : 'पैसे मिले / जमा (Aap Paye +)';
       const learnedBadge = parsed.learnedApplied ? '🧠 [AI मॉडल ने सीखी हुई मेमोरी से पहचाना] ' : '';
@@ -2718,13 +2734,20 @@ export default function DemoPosPage() {
       setMlStats(voiceLedgerML.getStats());
     }
 
+    const token = typeof window !== 'undefined' ? localStorage.getItem('locogro_auth_token') : null;
+    const authHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+    };
+
     // 2. Find or create target customer
     let targetCust = customers.find(c => c.name.toLowerCase() === correction.customerName.toLowerCase());
     const activeShopId = shopkeeper?.shopkeeper_id || (typeof window !== 'undefined' ? localStorage.getItem('locogro_active_shop_id') || 'shop_12345' : 'shop_12345');
 
     if (!targetCust) {
+      const generatedId = `cust_${Date.now()}`;
       targetCust = {
-        customer_id: `cust_${Date.now()}`,
+        customer_id: generatedId,
         shopkeeper_id: activeShopId,
         name: correction.customerName,
         phone: correction.phone || '',
@@ -2732,28 +2755,42 @@ export default function DemoPosPage() {
         address: 'Local Customer (Voice Corrected)',
         last_updated: new Date().toISOString()
       };
-      setCustomers(prev => [targetCust!, ...prev]);
 
-      // Persist customer to backend
-      fetch('/api/v1/ledger/customers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: targetCust.name,
-          phone: targetCust.phone,
-          shopkeeper_id: activeShopId,
-          balance: 0,
-          address: targetCust.address
-        })
-      }).catch(e => console.warn('Customer auto-create sync note:', e));
+      // Persist customer to backend first so transaction write uses valid customer_id
+      if (!isDemoMode) {
+        try {
+          const custRes = await fetch('/api/v1/ledger/customers', {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({
+              customer_id: generatedId,
+              name: targetCust.name,
+              phone: targetCust.phone,
+              shopkeeper_id: activeShopId,
+              balance: 0,
+              address: targetCust.address
+            })
+          });
+          const custData = await custRes.json();
+          if (custData.customer?.customer_id) {
+            targetCust.customer_id = custData.customer.customer_id;
+          }
+        } catch (e) {
+          console.warn('Customer auto-create sync note:', e);
+        }
+      }
+
+      setCustomers(prev => [targetCust!, ...prev.filter(c => c.customer_id !== targetCust!.customer_id)]);
     } else if (correction.phone && (!targetCust.phone || targetCust.phone !== correction.phone)) {
       targetCust = { ...targetCust, phone: correction.phone };
       setCustomers(prev => prev.map(c => c.customer_id === targetCust!.customer_id ? targetCust! : c));
-      fetch(`/api/v1/ledger/customers/${targetCust.customer_id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: correction.phone }),
-      }).catch(() => {});
+      if (!isDemoMode) {
+        fetch(`/api/v1/ledger/customers/${targetCust.customer_id}`, {
+          method: 'PATCH',
+          headers: authHeaders,
+          body: JSON.stringify({ phone: correction.phone }),
+        }).catch(() => {});
+      }
     }
 
     setSelectedCustomer(targetCust);
@@ -2814,16 +2851,18 @@ export default function DemoPosPage() {
       setSelectedCustomer(updatedCustObj);
 
       // Persist transaction to backend
-      fetch('/api/v1/ledger/transactions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customer_id: targetCust.customer_id,
-          type: correction.type,
-          amount: correction.amount,
-          description: correction.description,
-        }),
-      }).catch(err => console.warn('Transaction sync error:', err));
+      if (!isDemoMode) {
+        fetch('/api/v1/ledger/transactions', {
+          method: 'POST',
+          headers: authHeaders,
+          body: JSON.stringify({
+            customer_id: targetCust.customer_id,
+            type: correction.type,
+            amount: correction.amount,
+            description: correction.description,
+          }),
+        }).catch(err => console.warn('Transaction sync error:', err));
+      }
     }
 
     // Set updated form state

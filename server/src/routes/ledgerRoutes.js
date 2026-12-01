@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getLedger,
   createCustomer,
+  updateCustomer,
   getCustomerTransactions,
   addTransaction,
   adjustTransaction,
@@ -17,6 +18,7 @@ router.use(requireShopkeeper);
 router.get('/', getLedger);
 router.post('/', createCustomer);
 router.post('/customers', createCustomer);
+router.patch('/customers/:customerId', updateCustomer);
 router.post('/transactions', addTransaction);
 router.post('/transactions/adjust', adjustTransaction);
 router.get('/:customerId/transactions', getCustomerTransactions);

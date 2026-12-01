@@ -8,6 +8,7 @@ import {
 import {
   getLedger,
   createCustomer,
+  updateCustomer,
   getCustomerTransactions,
   addTransaction,
   adjustTransaction,
@@ -28,6 +29,7 @@ router.get('/me', getCurrentCustomer);
 router.get('/', requireShopkeeper, getLedger);
 router.post('/', requireShopkeeper, createCustomer);
 router.post('/customers', requireShopkeeper, createCustomer);
+router.patch('/customers/:customerId', requireShopkeeper, updateCustomer);
 router.post('/transactions', requireShopkeeper, addTransaction);
 router.post('/transactions/adjust', requireShopkeeper, adjustTransaction);
 router.get('/:customerId/transactions', requireShopkeeper, getCustomerTransactions);
