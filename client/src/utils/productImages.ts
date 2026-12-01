@@ -6,10 +6,10 @@
  */
 
 export const CURATED_PRODUCT_IMAGES: Record<string, string> = {
-  // Atta & Flours
+  // Atta & Flours (specific brands first!)
+  'fortune chakki': '/products/fortune-atta.jpg',
   'aashirvaad': '/products/aashirvaad-atta.png',
   'atta': '/products/aashirvaad-atta.png',
-  'fortune chakki': '/products/fortune-atta.jpg',
   'flour': '/products/aashirvaad-atta.png',
   'maida': '/products/aashirvaad-atta.png',
   'besan': '/products/sai-besan.jpg',
