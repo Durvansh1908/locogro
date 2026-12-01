@@ -294,27 +294,7 @@ export default function VoiceCorrectionModal({
             />
           </div>
 
-          {/* AI Active Learning Checkbox */}
-          <div className="p-3.5 bg-purple-50 rounded-2xl border border-purple-200 space-y-1.5">
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={teachModel}
-                onChange={e => setTeachModel(e.target.checked)}
-                className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 mt-0.5 accent-purple-600"
-              />
-              <div>
-                <span className="text-xs font-black text-purple-900 block">
-                  🧠 इस सुधार को AI मॉडल की मेमोरी में सिखाएं (Train AI Model)
-                </span>
-                <span className="text-[11px] text-purple-700 leading-snug block">
-                  मॉडल इसे याद रखेगा ताकि अगली बार जब आप यह नाम या वाक्य बोलें, तो वह अपने आप सही ग्राहक और रकम चुनेगा।
-                </span>
-              </div>
-            </label>
-          </div>
-
-          {/* Action Buttons */}
+          {/* Action Buttons (AI Active Learning runs automatically in background with teachModel=true) */}
           <div className="flex items-center gap-3 pt-2">
             <button
               type="button"
