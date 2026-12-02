@@ -46,7 +46,7 @@ export function parseOcrBillText(rawText: string): InvoiceExtractedLine[] {
     const withoutSr = line.replace(/^\d{1,3}[.)\s]+/, '').trim();
 
     // Find numeric tokens (amounts / quantities)
-    const numMatches = [...withoutSr.matchAll(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)/gi)]
+    const numMatches = Array.from(withoutSr.matchAll(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)/gi))
       .map((m) => ({
         val: parseFloat(m[1]),
         index: m.index ?? 0,
@@ -119,6 +119,8 @@ export function parseOcrBillText(rawText: string): InvoiceExtractedLine[] {
       cost_price: costPrice,
       mrp,
       suggested_selling_price: sellingPrice,
+      is_new_sku: true,
+      confidence: 0.9,
       is_valid: true,
     });
   }
