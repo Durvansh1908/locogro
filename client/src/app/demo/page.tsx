@@ -5306,59 +5306,9 @@ export default function DemoPosPage() {
           {/* Invoice Source / Preset Selection */}
           <div className="space-y-3">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-              Select Invoice Preset or Upload Bill / CSV Catalog:
+              Upload Paper Bill / Photo or Kirana CSV Catalog:
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <button
-                type="button"
-                onClick={() => setOcrInvoicePreset('metro')}
-                className={`p-3.5 rounded-2xl border text-left transition ${
-                  ocrInvoicePreset === 'metro'
-                    ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-600'
-                    : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-base">🏢</span>
-                  <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">₹14,250</span>
-                </div>
-                <h4 className="text-xs font-bold text-slate-900 mt-2">Metro Cash &amp; Carry</h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">Atta, Toor Dal, Fortune Oil</p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setOcrInvoicePreset('udaan')}
-                className={`p-3.5 rounded-2xl border text-left transition ${
-                  ocrInvoicePreset === 'udaan'
-                    ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-600'
-                    : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-base">🚚</span>
-                  <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">₹11,400</span>
-                </div>
-                <h4 className="text-xs font-bold text-slate-900 mt-2">Udaan B2B Supply</h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">Sugar, Amul Ghee, Turmeric</p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setOcrInvoicePreset('mandi')}
-                className={`p-3.5 rounded-2xl border text-left transition ${
-                  ocrInvoicePreset === 'mandi'
-                    ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-600'
-                    : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-base">📝</span>
-                  <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">₹18,900</span>
-                </div>
-                <h4 className="text-xs font-bold text-slate-900 mt-2">Mandi Kaccha Bill</h4>
-                <p className="text-[11px] text-slate-500 mt-0.5">Basmati Rice, Chana, Sugar</p>
-              </button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
               <button
                 type="button"
@@ -5939,6 +5889,14 @@ export default function DemoPosPage() {
                 </div>
               )}
 
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ================= TAB 4: SMART EXPIRY & FIFO TRACKER ================= */}
+      {activeTab === 'expiry' && (
+        <div className="space-y-6">
               {/* 2. Permanent ML Expiry & Shelf-Life Forecast (Random Forest Regressor & Real-Time Tracking) */}
               <div className="p-4 sm:p-6 bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 text-white rounded-3xl border border-emerald-500/30 shadow-xl space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
@@ -6443,43 +6401,7 @@ export default function DemoPosPage() {
                   );
                 })()}
               </div>
-            </div>
-          )}
-        </div>
-      )}
 
-      {/* ================= TAB 4: SMART EXPIRY & FIFO TRACKER ================= */}
-      {activeTab === 'expiry' && (
-        <div className="space-y-6">
-          {/* Quick Link Banner to Dedicated Random Forest ML Expiry Forecast */}
-          <div className="p-4 bg-gradient-to-r from-emerald-950 via-slate-900 to-emerald-900 text-white rounded-3xl border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-lg shrink-0">
-                🌲
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-emerald-300">
-                    ML Shelf-Life &amp; Expiry Forecast Module
-                  </h4>
-                  <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                    Random Forest Regressor
-                  </span>
-                </div>
-                <p className="text-[11px] text-emerald-200/80 mt-0.5">
-                  View real-time MongoDB shelf-life predictions, dynamic elapsed days counter &amp; AI discount recommendations.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveTab('ocr')}
-              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition shadow shrink-0 flex items-center gap-1.5"
-            >
-              <span>View ML Forecast</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
 
           {/* Low Stock Warning Alert Banner (if any products have <= 10 stock) */}
           {lowStockCount > 0 && (
