@@ -584,7 +584,7 @@ export default function DemoPosPage() {
     message?: string;
     sourceName?: string;
   } | null>(null);
-  const [replaceCatalogWithCsv, setReplaceCatalogWithCsv] = useState<boolean>(false);
+  const [replaceCatalogWithCsv, setReplaceCatalogWithCsv] = useState<boolean>(true);
   const [csvRawText, setCsvRawText] = useState<string>('');
   const [isSavingToDb, setIsSavingToDb] = useState<boolean>(false);
   const [saveError, setSaveError] = useState<string | null>(null);
