@@ -156,10 +156,34 @@ export function ShopQrScannerModal({
     setLookupError(null);
 
     try {
-      const { Html5Qrcode } = await import('html5-qrcode');
-      const tempScanner = scannerRef.current || new Html5Qrcode(containerId);
+      if (scannerRef.current && scannerStarted) {
+        try {
+          await scannerRef.current.stop();
+        } catch {}
+        setScannerStarted(false);
+      }
 
-      const decodedText = await tempScanner.scanFile(file, true);
+      let decodedText = '';
+
+      // 1. Try native browser BarcodeDetector first (handles posters, screenshots & high-res QR images reliably)
+      if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+        try {
+          const detector = new (window as any).BarcodeDetector({ formats: ['qr_code'] });
+          const bitmap = await createImageBitmap(file);
+          const barcodes = await detector.detect(bitmap);
+          if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+            decodedText = barcodes[0].rawValue;
+          }
+        } catch {}
+      }
+
+      // 2. Fallback to Html5Qrcode.scanFile(file, false)
+      if (!decodedText) {
+        const { Html5Qrcode } = await import('html5-qrcode');
+        const tempScanner = new Html5Qrcode(containerId);
+        decodedText = await tempScanner.scanFile(file, false);
+      }
+
       const token = extractShopIdentifier(decodedText);
       await handleLookupScannedCode(token);
     } catch (err: any) {
