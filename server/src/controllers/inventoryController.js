@@ -505,43 +505,7 @@ export const getInventory = async (req, res) => {
         ];
       }
       let products = await Product.find(filter);
-
-      // Auto-Seed Fallback: If this shop has 0 products uploaded yet (e.g. newly registered shopkeeper),
-      // clone standard grocery inventory so the storefront and POS are never empty!
-      if (products.length === 0 && targetShopId) {
-        try {
-          const defaultProducts = await Product.find({
-            shopkeeper_id: { $ne: targetShopId },
-            is_disposed: { $ne: true },
-          }).limit(30);
-
-          if (defaultProducts.length > 0) {
-            const clones = defaultProducts.map((p) => {
-              const pObj = p.toObject ? p.toObject() : { ...p };
-              delete pObj._id;
-              delete pObj.id;
-              pObj.shopkeeper_id = targetShopId;
-              pObj.sku_id = `${pObj.sku_id || 'SKU'}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-              pObj.stock_qty = pObj.stock_qty > 0 ? pObj.stock_qty : 20;
-              pObj.stocked_at = new Date();
-              pObj.createdAt = new Date();
-              pObj.updatedAt = new Date();
-              return pObj;
-            });
-            await Product.insertMany(clones, { ordered: false });
-            // Sync cloned inventory to local MySQL 8.0
-            for (const cl of clones) {
-              syncProductToMySQL(cl).catch(() => {});
-            }
-            products = await Product.find(filter);
-            if (products.length === 0) {
-              products = clones;
-            }
-          }
-        } catch (seedErr) {
-          console.warn('Auto-seed products fallback note:', seedErr.message);
-        }
-      }
+      // Newly registered shops start with 0 products until an invoice or CSV is uploaded
       const isStorefrontReq =
         req.query.for_storefront === 'true' ||
         req.query.storefront === 'true' ||

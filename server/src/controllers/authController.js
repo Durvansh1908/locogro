@@ -203,33 +203,7 @@ export const register = async (req, res) => {
       memoryStore.shopkeeper = createdShop.toObject();
       syncShopkeeperToMySQL(createdShop).catch(() => {});
 
-      // Seed 25+ starter products immediately for this new store
-      try {
-        const defaultProducts = await Product.find({
-          is_disposed: { $ne: true },
-        }).limit(25);
-
-        if (defaultProducts.length > 0) {
-          const clones = defaultProducts.map((p) => {
-            const pObj = p.toObject ? p.toObject() : { ...p };
-            delete pObj._id;
-            delete pObj.id;
-            pObj.shopkeeper_id = shopData.shopkeeper_id;
-            pObj.sku_id = `${(pObj.sku_id || 'SKU').split('-')[0]}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
-            pObj.stock_qty = pObj.stock_qty > 0 ? pObj.stock_qty : 25;
-            pObj.stocked_at = new Date();
-            pObj.createdAt = new Date();
-            pObj.updatedAt = new Date();
-            return pObj;
-          });
-          await Product.insertMany(clones, { ordered: false });
-          for (const cl of clones) {
-            syncProductToMySQL(cl).catch(() => {});
-          }
-        }
-      } catch (seedErr) {
-        console.warn('Auto-seed products on register note:', seedErr.message);
-      }
+      // New shops start with an empty inventory until the shopkeeper uploads an invoice or CSV
 
       return res.status(201).json({
         success: true,
