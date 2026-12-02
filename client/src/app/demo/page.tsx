@@ -77,6 +77,7 @@ import RushHourInventoryModal from '../../components/RushHourInventoryModal';
 import VoiceCorrectionModal from '../../components/VoiceCorrectionModal';
 import VoiceAIMemoryModal from '../../components/VoiceAIMemoryModal';
 import { voiceLedgerML } from '../../utils/voiceLedgerML';
+import { extractLinesFromBillImage } from '../../utils/billOcrParser';
 import LanguageSelector from '../../components/LanguageSelector';
 import { TRANSLATIONS, SupportedLanguage, getStoredLanguage } from '../../utils/translations';
 import { getStorefrontUrl, getPublicBaseUrl, isLocalhostOrigin, copyToClipboard } from '../../utils/storeUrl';
@@ -1730,6 +1731,18 @@ export default function DemoPosPage() {
       setIsScanning(true);
       setOcrSuccessMsg('');
       try {
+        if (file.type.startsWith('image/')) {
+          const { lines: ocrLines } = await extractLinesFromBillImage(file);
+          if (ocrLines.length > 0) {
+            setScannedLines(ocrLines);
+            await commitUploadedProducts(ocrLines, `OCR Bill (${file.name})`, replaceCatalogWithCsv);
+          } else {
+            setOcrSuccessMsg('');
+            alert('Could not detect clear product lines in this bill photo. Please try a clearer, well-lit photo or upload a CSV/Excel sheet.');
+          }
+          return;
+        }
+
         const token = typeof window !== 'undefined' ? localStorage.getItem('locogro_auth_token') : null;
         const result = await safeFetchJson<any>('/api/v1/inventory/scan-invoice', {
           method: 'POST',
@@ -1749,10 +1762,8 @@ export default function DemoPosPage() {
         setScannedLines(extracted);
         await commitUploadedProducts(extracted, file.name, replaceCatalogWithCsv);
       } catch (err) {
-        console.warn('OCR scan error, using local fallback:', err);
-        const fallbackLines = [...(seedData.sample_invoices[0].lines as InvoiceExtractedLine[])];
-        setScannedLines(fallbackLines);
-        await commitUploadedProducts(fallbackLines, file.name, replaceCatalogWithCsv);
+        console.warn('OCR scan error:', err);
+        alert('Failed to read this bill image. Please try a clearer photo or CSV.');
       } finally {
         setIsScanning(false);
       }
