@@ -107,13 +107,6 @@ export default function StorefrontNavigationDrawer({
           icon: Calculator,
           active: false,
         },
-        {
-          id: 'voice',
-          label: 'Speech Voice POS',
-          href: `/demo?tab=voice&shop=${shopId}`,
-          icon: Mic,
-          active: false,
-        },
       ],
     },
     {
@@ -300,37 +293,12 @@ export default function StorefrontNavigationDrawer({
           </div>
         ))}
 
-        {/* Action 10: Sync POS Inventory */}
         <div className="space-y-1 pt-2 border-t border-slate-800">
           {(!isCollapsed || isOpen) && (
             <div className="px-3 mb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
               QUICK ACTIONS
             </div>
           )}
-          <button
-            type="button"
-            onClick={async () => {
-              if (onSyncInventory) {
-                await onSyncInventory();
-              }
-            }}
-            disabled={isSyncing}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 transition group ${
-              isCollapsed && !isOpen ? 'justify-center' : ''
-            }`}
-            title={isCollapsed && !isOpen ? 'Sync POS Inventory' : undefined}
-          >
-            <RotateCcw
-              className={`w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-emerald-400 ${
-                isSyncing ? 'animate-spin text-emerald-400' : ''
-              }`}
-            />
-            {(!isCollapsed || isOpen) && (
-              <span className="truncate">
-                {isSyncing ? 'Syncing Inventory...' : 'Sync POS Inventory'}
-              </span>
-            )}
-          </button>
 
           {/* Action 11: Register Another Store */}
           <Link

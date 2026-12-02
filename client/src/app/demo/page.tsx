@@ -3189,22 +3189,6 @@ export default function DemoPosPage() {
                 )}
               </button>
 
-              <button
-                onClick={() => handleTabChange('voice')}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition group relative ${
-                  activeTab === 'voice'
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-                } ${isSidebarCollapsed && !isMobileSidebarOpen ? 'justify-center' : ''}`}
-                title={isSidebarCollapsed ? "Speech-to-Billing Voice POS" : undefined}
-              >
-                <Mic className={`w-4 h-4 flex-shrink-0 ${activeTab === 'voice' ? 'text-white' : 'text-slate-400 group-hover:text-indigo-400'}`} />
-                {(!isSidebarCollapsed || isMobileSidebarOpen) && (
-                  <span className="truncate">
-                    {currentLang === 'mr' ? 'आवाजाने बिलिंग (Voice POS)' : currentLang === 'hi' ? 'बोलकर बिलिंग (Voice POS)' : 'Speech Voice POS'}
-                  </span>
-                )}
-              </button>
             </div>
           </div>
 
@@ -3324,22 +3308,6 @@ export default function DemoPosPage() {
 
               {!isDemoMode && (
                 <>
-                  <button
-                    onClick={() => {
-                      loadShopData(shopkeeper.shopkeeper_id);
-                      setIsMobileSidebarOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 transition group ${
-                      isSidebarCollapsed && !isMobileSidebarOpen ? 'justify-center' : ''
-                    }`}
-                    title={isSidebarCollapsed ? "Sync POS Inventory" : undefined}
-                  >
-                    <RotateCcw className="w-4 h-4 flex-shrink-0 text-slate-400 group-hover:text-emerald-400" />
-                    {(!isSidebarCollapsed || isMobileSidebarOpen) && (
-                      <span className="truncate">Sync POS Inventory</span>
-                    )}
-                  </button>
-
                   <Link
                     href="/register"
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800/80 transition group ${
@@ -3354,31 +3322,6 @@ export default function DemoPosPage() {
                   </Link>
                 </>
               )}
-            </div>
-          </div>
-
-          {/* Section: SYSTEM */}
-          <div>
-            {(!isSidebarCollapsed || isMobileSidebarOpen) && (
-              <div className="px-3 mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                System
-              </div>
-            )}
-            <div className="space-y-1">
-              <button
-                onClick={() => handleTabChange('database')}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition group relative ${
-                  activeTab === 'database'
-                    ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-                } ${isSidebarCollapsed && !isMobileSidebarOpen ? 'justify-center' : ''}`}
-                title={isSidebarCollapsed ? "Database Inspector" : undefined}
-              >
-                <Database className={`w-4 h-4 flex-shrink-0 ${activeTab === 'database' ? 'text-white' : 'text-slate-400 group-hover:text-cyan-400'}`} />
-                {(!isSidebarCollapsed || isMobileSidebarOpen) && (
-                  <span className="truncate">Database Inspector</span>
-                )}
-              </button>
             </div>
           </div>
         </div>
@@ -3561,17 +3504,6 @@ export default function DemoPosPage() {
 
                   {!isDemoMode && (
                     <>
-                      <button
-                        onClick={() => {
-                          loadShopData(shopkeeper.shopkeeper_id);
-                          setShowProfileDropdown(false);
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition text-left"
-                      >
-                        <RotateCcw className="w-4 h-4 text-emerald-600" />
-                        <span>Sync POS Inventory</span>
-                      </button>
-
                       <Link
                         href="/register"
                         onClick={() => setShowProfileDropdown(false)}
